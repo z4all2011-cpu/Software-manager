@@ -18,11 +18,12 @@ var messaging = firebase.messaging();
 
 // استقبال الإشعارات لما التطبيق في الخلفية
 messaging.onBackgroundMessage(function(payload) {
-  var title = payload.notification.title || 'إدارة السوفتوير';
-  var body  = payload.notification.body  || '';
+  var notif = (payload && payload.notification) || {};
+  var title = notif.title || 'إدارة السوفتوير';
+  var body  = notif.body  || '';
   self.registration.showNotification(title, {
     body: body,
-    icon: '/icon-192.png',
+    icon: './icon-192.png',
     dir: 'rtl',
     lang: 'ar'
   });
