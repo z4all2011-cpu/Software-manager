@@ -386,25 +386,35 @@ select option{background:var(--card);}
     <button class="btn btn-primary" onclick="saveWithdrawal()">💾 حفظ</button>
   </div>
   <div class="card" style="padding:10px 13px;">
-    <div class="grid-2" style="align-items:end;">
-      <div class="form-group" style="margin-bottom:0;">
-        <label>عرض المسحوبات</label>
-        <select id="wFilterMode" onchange="renderWithdrawals()">
-          <option value="current">الدورة الحالية (منذ آخر تسوية)</option>
-          <option value="month">حسب الشهر</option>
-          <option value="settled">السابقة (تم قفلها)</option>
-          <option value="all">الكل</option>
-        </select>
-      </div>
-      <div class="form-group" id="wFilterMonthWrap" style="margin-bottom:0;display:none;">
-        <label>الشهر</label>
-        <input type="month" id="wFilterMonth" onchange="renderWithdrawals()"/>
-      </div>
+    <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:7px;">🔎 نطاق عرض المسحوبات</div>
+    <div id="wFilterBtns" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+      <button type="button" class="tab-btn active" data-wmode="current" onclick="setWithdrawalsMode('current',this)" style="padding:7px 4px;font-size:11px;border:1px solid var(--border);">🟢 الحالية</button>
+      <button type="button" class="tab-btn" data-wmode="month" onclick="setWithdrawalsMode('month',this)" style="padding:7px 4px;font-size:11px;border:1px solid var(--border);">📅 بالشهر</button>
+      <button type="button" class="tab-btn" data-wmode="settled" onclick="setWithdrawalsMode('settled',this)" style="padding:7px 4px;font-size:11px;border:1px solid var(--border);">🔒 المقفولة</button>
+      <button type="button" class="tab-btn" data-wmode="all" onclick="setWithdrawalsMode('all',this)" style="padding:7px 4px;font-size:11px;border:1px solid var(--border);">📋 الكل</button>
     </div>
+    <div id="wFilterMonthWrap" style="margin-top:8px;display:none;">
+      <input type="month" id="wFilterMonth" onchange="renderWithdrawals()"/>
+    </div>
+    <div id="wCycleBanner" style="margin-top:8px;font-size:11px;color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;text-align:center;"></div>
   </div>
-  <div style="font-size:12px;font-weight:700;color:var(--shop);margin-bottom:7px;">🏪 مسحوبات المحل</div><div id="wItems-shop"></div>
-  <div style="font-size:12px;font-weight:700;color:var(--ziad);margin:11px 0 7px;">👤 مسحوبات زياد</div><div id="wItems-ziad"></div>
-  <div style="font-size:12px;font-weight:700;color:var(--saad);margin:11px 0 7px;">👤 مسحوبات سعد</div><div id="wItems-saad"></div>
+  <div class="share-row" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:11px;">
+    <div class="share-box shop"><div class="sh-val" id="ws-shop">0</div><div class="sh-lbl">🏪 المحل</div></div>
+    <div class="share-box ziad"><div class="sh-val" id="ws-ziad">0</div><div class="sh-lbl">👤 زياد</div></div>
+    <div class="share-box saad"><div class="sh-val" id="ws-saad">0</div><div class="sh-lbl">👤 سعد</div></div>
+  </div>
+  <div class="month-card">
+    <div class="month-header shop-h"><span>🏪 مسحوبات المحل</span><span style="color:var(--shop)" id="wTotal-shop">0 SDG</span></div>
+    <div class="month-body" id="wItems-shop"></div>
+  </div>
+  <div class="month-card">
+    <div class="month-header ziad-h"><span>👤 مسحوبات زياد</span><span style="color:var(--ziad)" id="wTotal-ziad">0 SDG</span></div>
+    <div class="month-body" id="wItems-ziad"></div>
+  </div>
+  <div class="month-card">
+    <div class="month-header saad-h"><span>👤 مسحوبات سعد</span><span style="color:var(--saad)" id="wTotal-saad">0 SDG</span></div>
+    <div class="month-body" id="wItems-saad"></div>
+  </div>
 </div>
 
 <!-- CHAT -->
@@ -1164,12 +1174,45 @@ function saveWithdrawal(){
   alert('✅ تم الحفظ!');
 }
 
+var wFilterMode = 'current';
+
+function setWithdrawalsMode(mode, btn) {
+  wFilterMode = mode;
+  document.querySelectorAll('#wFilterBtns button').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderWithdrawals();
+}
+
+function getLastSettleDate() {
+  var all = objToArr(settlements);
+  if (!all.length) return '';
+  all.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  return all[0].date || '';
+}
+
 function renderWithdrawals(){
-  var modeEl = document.getElementById('wFilterMode');
-  var mode = modeEl ? modeEl.value : 'current';
+  var mode = wFilterMode || 'current';
   var monthWrap = document.getElementById('wFilterMonthWrap');
   var monthVal = (document.getElementById('wFilterMonth') || {}).value || getLocalMonth();
   if (monthWrap) monthWrap.style.display = (mode === 'month') ? 'block' : 'none';
+
+  var lastDate = getLastSettleDate();
+  var banner = document.getElementById('wCycleBanner');
+  if (banner) {
+    if (mode === 'current') {
+      banner.textContent = lastDate
+        ? '🟢 مسحوبات الدورة الحالية فقط (بعد تسوية ' + lastDate + ')'
+        : '🟢 مسحوبات الدورة الحالية (لا توجد تسويات مقفولة بعد)';
+    } else if (mode === 'settled') {
+      banner.textContent = lastDate
+        ? '🔒 المسحوبات السابقة المقفولة فقط (حتى تسوية ' + lastDate + ')'
+        : '🔒 لا توجد مسحوبات مقفولة بعد';
+    } else if (mode === 'month') {
+      banner.textContent = '📅 مسحوبات شهر ' + monthVal;
+    } else {
+      banner.textContent = '📋 كل المسحوبات (الحالية + المقفولة)';
+    }
+  }
 
   var base = objToArr(withdrawals).filter(function(w){
     var ts = w.ts || 0;
@@ -1183,15 +1226,24 @@ function renderWithdrawals(){
     var key=who==='محل'?'shop':who==='زياد'?'ziad':'saad';
     var items=base.filter(function(w){ return w.from===who; });
     items.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+    var total=round2(items.reduce(function(s,w){ return s+n(w.amount); },0));
+    var boxValEl = document.getElementById('ws-'+key);
+    var headTotEl = document.getElementById('wTotal-'+key);
+    if (boxValEl) boxValEl.textContent = total;
+    if (headTotEl) headTotEl.textContent = total + ' SDG (' + items.length + ')';
+
     var el=document.getElementById('wItems-'+key);
-    if(!items.length){ el.innerHTML='<div style="color:var(--muted);font-size:12px;padding:5px 0;">لا توجد مسحوبات في هذه الفترة</div>'; return; }
-    var total=items.reduce(function(s,w){ return s+n(w.amount); },0);
-    el.innerHTML='<div style="font-size:12px;color:var(--muted);margin-bottom:5px;">الإجمالي: <strong style="color:var(--red)">'+round2(total)+' SDG</strong></div>'+
-      items.map(function(w){
+    if(!items.length){ el.innerHTML='<div style="color:var(--muted);font-size:12px;padding:6px 0;text-align:center;">لا توجد مسحوبات في هذه الفترة</div>'; return; }
+    el.innerHTML=items.map(function(w){
         var wid = safeId(w.id);
+        var amt = round2(w.amount);
+        var isCredit = amt < 0;
         var isSettled = lastSettleTs > 0 && (w.ts || 0) <= lastSettleTs;
-        return '<div class="withdrawal-item"><div class="w-amount">'+round2(w.amount)+' SDG</div>' +
+        var amtText = isCredit ? ('+' + round2(Math.abs(amt)) + ' SDG') : (amt + ' SDG');
+        var amtStyle = isCredit ? 'color:var(--green);' : '';
+        return '<div class="withdrawal-item"><div class="w-amount" style="'+amtStyle+'">'+amtText+'</div>' +
           '<div class="w-info"><div style="font-size:12px;font-weight:600;">'+escapeHtml(w.date)+
+          (isCredit ? ' <span class="tag" style="background:rgba(46,204,113,0.18);color:var(--green);margin-right:4px;">رصيد مرحّل له</span>' : '')+
           (isSettled ? ' <span class="tag tag-time" style="margin-right:4px;">🔒 مقفول</span>' : '')+
           '</div>' +
           (w.note?'<div class="w-note">📝 '+escapeHtml(w.note)+'</div>':'')+
