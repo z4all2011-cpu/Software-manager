@@ -260,7 +260,10 @@ select option{background:var(--card);}
       <label>اسم الجهاز</label>
       <div style="display:flex;gap:8px;align-items:center;">
         <input type="text" id="deviceName" placeholder="مثال: Samsung A54" style="flex:1;"/>
+        <button type="button" onclick="openGoogleLens()" style="background:rgba(240,165,0,0.15);border:1px solid rgba(240,165,0,0.35);border-radius:8px;padding:8px 11px;color:var(--accent);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;" title="التعرف على الجهاز عبر Google Lens">📷 Lens</button>
       </div>
+      <input type="file" id="lensCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleLensPhoto(event)"/>
+      <div id="lensActionBox" style="display:none;margin-top:6px;background:var(--surface);border:1px solid rgba(240,165,0,0.35);border-radius:9px;padding:8px;text-align:center;"></div>
     </div>
     <div class="grid-2">
       <div class="form-group">
@@ -1546,6 +1549,96 @@ function exportReport(){
     sarr.map(function(s){ return '<tr><td>'+escapeHtml(s.date)+'</td><td>'+n(s.shop)+'</td><td>'+n(s.ziad)+'</td><td>'+n(s.saad)+'</td><td>'+(s.note?escapeHtml(s.note):'')+'</td></tr>'; }).join('')+'</table>':'')+
     '</body></html>';
   downloadHtmlReport(html, 'تقرير-السوفتوير-'+getLocalToday()+'.html');
+}
+
+// ============================================================
+// GOOGLE LENS INTEGRATION (Android + iPhone Web)
+// ============================================================
+var pendingLensFile = null;
+
+function openGoogleLens() {
+  var box = document.getElementById('lensActionBox');
+  if (box) box.style.display = 'none';
+  if (window.AndroidBridge && typeof window.AndroidBridge.openGoogleLensDirect === 'function') {
+    try {
+      if (window.AndroidBridge.openGoogleLensDirect()) return;
+    } catch(e) {}
+  }
+  var inp = document.getElementById('lensCameraInput');
+  if (inp) inp.click();
+}
+
+function handleLensPhoto(event) {
+  var file = event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (window.AndroidBridge && typeof window.AndroidBridge.shareToGoogleLens === 'function') {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      var MAX = 1280;
+      var w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else       { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      var base64 = canvas.toDataURL('image/jpeg', 0.9);
+      window.AndroidBridge.shareToGoogleLens(base64);
+      event.target.value = '';
+    };
+    img.onerror = function() {
+      URL.revokeObjectURL(url);
+      event.target.value = '';
+      alert('⚠️ تعذر قراءة الصورة');
+    };
+    img.src = url;
+    return;
+  }
+
+  pendingLensFile = file;
+  event.target.value = '';
+  sharePendingLensFile(true);
+}
+
+function sharePendingLensFile(isAuto) {
+  var box = document.getElementById('lensActionBox');
+  if (pendingLensFile && navigator.share) {
+    try {
+      var canShareFiles = !navigator.canShare || navigator.canShare({ files: [pendingLensFile] });
+      if (canShareFiles) {
+        navigator.share({
+          files: [pendingLensFile],
+          title: 'Google Lens'
+        }).then(function() {
+          if (box) box.style.display = 'none';
+        }).catch(function(err) {
+          if (err && err.name === 'AbortError') return;
+          showLensFallbackBox(true);
+        });
+        return;
+      }
+    } catch(e) {}
+  }
+  showLensFallbackBox(false);
+}
+
+function showLensFallbackBox(canShareFiles) {
+  var box = document.getElementById('lensActionBox');
+  if (!box) return;
+  box.style.display = 'block';
+  if (canShareFiles) {
+    box.innerHTML =
+      '<button type="button" onclick="sharePendingLensFile(false)" style="background:var(--accent);color:#000;border:none;border-radius:8px;padding:7px 12px;font-family:Cairo,sans-serif;font-size:12px;font-weight:700;cursor:pointer;width:100%;">📤 اضغط هنا لإرسال الصورة إلى Google Lens</button>' +
+      '<div style="font-size:10px;color:var(--muted);margin-top:5px;">في الآيفون: اختر البحث عبر Google من قائمة المشاركة ثم انسخ اسم الجهاز</div>';
+  } else {
+    box.innerHTML =
+      '<a href="https://lens.google.com/" target="_blank" rel="noopener" style="display:block;background:var(--accent);color:#000;text-decoration:none;border-radius:8px;padding:7px 12px;font-family:Cairo,sans-serif;font-size:12px;font-weight:700;">🔎 فتح Google Lens في المتصفح</a>' +
+      '<div style="font-size:10px;color:var(--muted);margin-top:5px;">ارفع الصورة في Google Lens ثم انسخ اسم الجهاز هنا</div>';
+  }
 }
 </script>
 </body>
