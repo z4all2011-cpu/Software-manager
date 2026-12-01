@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="إدارة السوفتوير">
@@ -17,13 +17,13 @@
   --ziad:#3b82f6; --saad:#10b981; --shop:#f59e0b;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;padding-bottom:calc(74px + env(safe-area-inset-bottom));}
 
 #loadingScreen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:14px;}
 .spinner{width:46px;height:46px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
-header{background:linear-gradient(135deg,#1a1f2e,#0d1117);border-bottom:1px solid var(--border);padding:11px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
+header{background:linear-gradient(135deg,#1a1f2e,#0d1117);border-bottom:1px solid var(--border);padding:11px 14px;padding-top:max(11px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
 .logo{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
 header h1{font-size:15px;font-weight:700;}
 .header-right{margin-right:auto;display:flex;align-items:center;gap:8px;}
@@ -34,9 +34,13 @@ header h1{font-size:15px;font-weight:700;}
 .sync-label{font-size:10px;color:var(--muted);}
 .user-pill{background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--ziad);cursor:pointer;}
 
-.tabs{display:flex;gap:3px;padding:9px 12px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;}
-.tab-btn{flex-shrink:0;padding:7px 13px;border-radius:8px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;background:transparent;color:var(--muted);transition:all 0.2s;}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(22,26,34,0.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--border);position:fixed;bottom:0;left:0;right:0;z-index:150;}
+.tab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:9px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:10px;font-weight:700;background:transparent;color:var(--muted);transition:all 0.2s;}
+.tab-btn .t-ico{font-size:16px;line-height:1.1;}
 .tab-btn.active{background:var(--accent);color:#000;}
+.nav-badge{position:absolute;top:2px;left:6px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:15px;height:15px;line-height:15px;border-radius:10px;padding:0 4px;display:none;}
+.toast-bar{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--accent);color:var(--text);padding:9px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:600;box-shadow:0 6px 24px rgba(0,0,0,0.5);max-width:90%;text-align:center;animation:slideUp 0.2s ease;}
+.drawer-card{background:linear-gradient(135deg,rgba(240,165,0,0.14),rgba(46,204,113,0.08));border:1px solid rgba(240,165,0,0.35);border-radius:11px;padding:10px 12px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;}
 
 .section{display:none;padding:13px;}
 .section.active{display:block;}
@@ -46,7 +50,7 @@ header h1{font-size:15px;font-weight:700;}
 
 .form-group{margin-bottom:9px;}
 label{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:600;}
-input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Cairo',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;direction:rtl;}
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'Cairo',sans-serif;font-size:16px;outline:none;transition:border-color 0.2s;direction:rtl;}
 input:focus,select:focus{border-color:var(--accent);}
 select option{background:var(--card);}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -173,10 +177,31 @@ select option{background:var(--card);}
 
 <!-- MODAL -->
 <div class="modal-overlay" id="priceModal">
-  <div class="modal-sheet">
+  <div class="modal-sheet" style="max-height:90vh;overflow-y:auto;">
     <div class="modal-handle"></div>
     <div class="modal-title" id="modalDeviceName">✅ إضافة السعر</div>
     <input type="hidden" id="modalSessionId"/>
+    <input type="hidden" id="modalRecordId"/>
+    <div id="editExtraFields" style="display:none;">
+      <div class="form-group">
+        <label>اسم الجهاز</label>
+        <input type="text" id="editDeviceName" list="deviceSuggestions"/>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>اسم الزبون</label><input type="text" id="editCustomerName"/></div>
+        <div class="form-group"><label>رقم التلفون</label><input type="tel" id="editCustomerPhone"/></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>نوع الخدمة</label>
+          <select id="editServiceType">
+            <option>فلاشة</option><option>فورمات</option><option>فك قفل</option>
+            <option>نسخ احتياطي</option><option>إصلاح IMEI</option><option>ملخص يومي</option><option>أخرى</option>
+          </select>
+        </div>
+        <div class="form-group"><label>التاريخ</label><input type="date" id="editRecordDate"/></div>
+      </div>
+    </div>
     <div class="grid-2">
       <div class="form-group">
         <label>السعر الأصلي (SDG)</label>
@@ -232,18 +257,19 @@ select option{background:var(--card);}
   </div>
 </header>
 
-<!-- TABS -->
+<!-- TABS (Fixed Bottom Nav) -->
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('register',this)">📋 تسجيل</button>
-  <button class="tab-btn" onclick="switchTab('records',this)">📊 السجلات</button>
-  <button class="tab-btn" onclick="switchTab('monthly',this)">📅 الشهر</button>
-  <button class="tab-btn" onclick="switchTab('withdrawals',this)">💸 مسحوبات</button>
-  <button class="tab-btn" onclick="switchTab('settlement',this)" style="color:#e74c3c;">🔒 تسوية</button>
-  <button class="tab-btn" onclick="switchTab('chat',this)">💬 داخلي</button>
+  <button class="tab-btn active" data-tab="register" onclick="switchTab('register',this)"><span class="t-ico">📋</span><span>تسجيل</span><span class="nav-badge" id="badge-sessions"></span></button>
+  <button class="tab-btn" data-tab="records" onclick="switchTab('records',this)"><span class="t-ico">📊</span><span>السجلات</span></button>
+  <button class="tab-btn" data-tab="monthly" onclick="switchTab('monthly',this)"><span class="t-ico">📅</span><span>الشهر</span></button>
+  <button class="tab-btn" data-tab="withdrawals" onclick="switchTab('withdrawals',this)"><span class="t-ico">💸</span><span>مسحوبات</span></button>
+  <button class="tab-btn" data-tab="settlement" onclick="switchTab('settlement',this)"><span class="t-ico">🔒</span><span>تسوية</span></button>
+  <button class="tab-btn" data-tab="chat" onclick="switchTab('chat',this)"><span class="t-ico">💬</span><span>داخلي</span><span class="nav-badge" id="badge-chat"></span></button>
 </div>
 
 <!-- REGISTER -->
 <div id="tab-register" class="section active">
+  <datalist id="deviceSuggestions"></datalist>
   <div class="card">
     <div class="card-title">📱 تسجيل جهاز جديد</div>
     <div class="grid-2">
@@ -259,7 +285,7 @@ select option{background:var(--card);}
     <div class="form-group">
       <label>اسم الجهاز</label>
       <div style="display:flex;gap:8px;align-items:center;">
-        <input type="text" id="deviceName" placeholder="مثال: Samsung A54" style="flex:1;"/>
+        <input type="text" id="deviceName" list="deviceSuggestions" placeholder="مثال: Samsung A54" style="flex:1;"/>
         <button type="button" onclick="openGoogleLens()" style="background:rgba(240,165,0,0.15);border:1px solid rgba(240,165,0,0.35);border-radius:8px;padding:8px 11px;color:var(--accent);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;" title="التعرف على الجهاز عبر Google Lens">📷 Lens</button>
       </div>
       <input type="file" id="lensCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleLensPhoto(event)"/>
@@ -369,20 +395,41 @@ select option{background:var(--card);}
     <div class="balance-row"><span class="lbl">الخصومات</span><span class="val val-red" id="m-disc">0</span></div>
     <div class="balance-row"><span class="lbl">تكاليف الخدمة</span><span class="val val-red" id="m-costs">0</span></div>
   </div>
+  <button class="btn" onclick="shareWhatsAppSummary('monthly')" style="background:rgba(46,204,113,0.16);border:1px solid rgba(46,204,113,0.35);color:var(--green);margin-bottom:11px;">📲 مشاركة / نسخ ملخص الشهر للواتساب</button>
 </div>
 
 <!-- WITHDRAWALS -->
 <div id="tab-withdrawals" class="section">
   <div class="card">
-    <div class="card-title">➕ إضافة مسحوب</div>
-    <div class="grid-2">
-      <div class="form-group"><label>من حساب</label>
-        <select id="wFrom"><option value="محل">المحل</option><option value="زياد">زياد</option><option value="سعد">سعد</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px;">
+      <button type="button" id="wEntryBtn-normal" class="tab-btn active" onclick="setWithdrawalEntryMode('normal')" style="border:1px solid var(--border);font-size:12px;padding:7px;">➕ إضافة مسحوب</button>
+      <button type="button" id="wEntryBtn-transfer" class="tab-btn" onclick="setWithdrawalEntryMode('transfer')" style="border:1px solid var(--border);font-size:12px;padding:7px;">🔄 تحويل بين الحسابات</button>
+    </div>
+    <div id="wNormalFields">
+      <div class="grid-2">
+        <div class="form-group"><label>من حساب</label>
+          <select id="wFrom"><option value="محل">المحل</option><option value="زياد">زياد</option><option value="سعد">سعد</option></select>
+        </div>
+        <div class="form-group"><label>المبلغ (SDG)</label><input type="number" id="wAmount" placeholder="0"/></div>
       </div>
-      <div class="form-group"><label>المبلغ (SDG)</label><input type="number" id="wAmount" placeholder="0"/></div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:9px;color:var(--text);font-size:12px;">
+        <input type="checkbox" id="wPreCount" style="width:auto;margin:0;"/>
+        <span>من الدرج قبل الجرد (يُضاف علامة [قبل الجرد])</span>
+      </label>
+    </div>
+    <div id="wTransferFields" style="display:none;">
+      <div class="grid-2">
+        <div class="form-group"><label>خصم من رصيد (عليه -)</label>
+          <select id="wTransFrom"><option value="محل">المحل</option><option value="زياد">زياد</option><option value="سعد">سعد</option></select>
+        </div>
+        <div class="form-group"><label>إضافة لرصيد (له +)</label>
+          <select id="wTransTo"><option value="زياد">زياد</option><option value="سعد">سعد</option><option value="محل">المحل</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>مبلغ التحويل (SDG)</label><input type="number" id="wTransAmount" placeholder="0"/></div>
     </div>
     <div class="form-group"><label>التاريخ</label><input type="date" id="wDate"/></div>
-    <div class="form-group"><label>ملاحظة</label><input type="text" id="wNote" placeholder="سبب المسحوب..."/></div>
+    <div class="form-group"><label>ملاحظة</label><input type="text" id="wNote" placeholder="سبب المسحوب أو التحويل..."/></div>
     <button class="btn btn-primary" onclick="saveWithdrawal()">💾 حفظ</button>
   </div>
   <div class="card" style="padding:10px 13px;">
@@ -398,10 +445,14 @@ select option{background:var(--card);}
     </div>
     <div id="wCycleBanner" style="margin-top:8px;font-size:11px;color:var(--accent);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 9px;text-align:center;"></div>
   </div>
-  <div class="share-row" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:11px;">
+  <div class="share-row" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:9px;">
     <div class="share-box shop"><div class="sh-val" id="ws-shop">0</div><div class="sh-lbl">🏪 المحل</div></div>
     <div class="share-box ziad"><div class="sh-val" id="ws-ziad">0</div><div class="sh-lbl">👤 زياد</div></div>
     <div class="share-box saad"><div class="sh-val" id="ws-saad">0</div><div class="sh-lbl">👤 سعد</div></div>
+  </div>
+  <div class="drawer-card">
+    <span style="font-size:12px;font-weight:700;">💵 الكاش المفترض بالدرج الآن (الدورة الحالية)</span>
+    <span id="ws-drawer" style="font-size:16px;font-weight:900;color:var(--accent);">0 SDG</span>
   </div>
   <div class="month-card">
     <div class="month-header shop-h"><span>🏪 مسحوبات المحل</span><span style="color:var(--shop)" id="wTotal-shop">0 SDG</span></div>
@@ -439,13 +490,27 @@ select option{background:var(--card);}
   <div class="card" style="border-color:rgba(231,76,60,0.3);">
     <div class="card-title" style="color:var(--red);">🔒 قفل الحسابات</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:11px;">الأرصدة الحالية منذ آخر تسوية</div>
-    <div class="share-row" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:11px;">
+    <div class="share-row" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:9px;">
       <div class="share-box shop"><div class="sh-val" id="sp-shop">0</div><div class="sh-lbl">🏪 المحل</div></div>
       <div class="share-box ziad"><div class="sh-val" id="sp-ziad">0</div><div class="sh-lbl">👤 زياد</div></div>
       <div class="share-box saad"><div class="sh-val" id="sp-saad">0</div><div class="sh-lbl">👤 سعد</div></div>
     </div>
+    <div class="drawer-card">
+      <span style="font-size:12px;font-weight:700;">💵 الكاش المفترض بالدرج الآن</span>
+      <span id="sp-drawer" style="font-size:17px;font-weight:900;color:var(--accent);">0 SDG</span>
+    </div>
+    <div class="form-group">
+      <label>طريقة القفل</label>
+      <select id="settleMode">
+        <option value="carry">ترحيل الأرصدة المتبقية تلقائياً للدورة الجديدة</option>
+        <option value="zero">تصفير الحسابات كاش (بدون ترحيل)</option>
+      </select>
+    </div>
     <div class="form-group"><label>ملاحظة</label><input type="text" id="settleNote" placeholder="مثال: تسوية نهاية الأسبوع..."/></div>
-    <button class="btn" onclick="doSettlement()" style="background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;">🔒 تأكيد القفل</button>
+    <div class="grid-2">
+      <button class="btn" onclick="doSettlement()" style="background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;">🔒 تأكيد القفل</button>
+      <button class="btn" onclick="shareWhatsAppSummary('settlement')" style="background:rgba(46,204,113,0.16);border:1px solid rgba(46,204,113,0.35);color:var(--green);">📲 ملخص واتساب</button>
+    </div>
   </div>
   <!-- تصدير بالتاريخ -->
   <div class="card" style="border-color:rgba(46,204,113,0.3);">
@@ -544,6 +609,59 @@ var lastSettleTs = 0;
 var currentUser  = '';
 var sessionTick  = null;
 var dbListeners  = [];
+var activeTab    = 'register';
+var dirtyTabs    = { records:true, monthly:true, withdrawals:true, settlement:true };
+var lastChatArr  = [];
+var wEntryMode   = 'normal';
+
+function showToast(msg, type) {
+  var old = document.getElementById('appToast');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var el = document.createElement('div');
+  el.id = 'appToast';
+  el.className = 'toast-bar';
+  el.style.borderColor = type === 'err' ? 'var(--red)' : (type === 'warn' ? 'var(--accent)' : 'var(--green)');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+}
+
+function fmt(v) {
+  return round2(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+function markDirtyAndRender(tabs) {
+  tabs.forEach(function(t) {
+    if (t === activeTab) {
+      renderTabContent(t);
+    } else {
+      dirtyTabs[t] = true;
+    }
+  });
+}
+
+function renderTabContent(name) {
+  dirtyTabs[name] = false;
+  if (name === 'records')     renderRecords();
+  if (name === 'monthly')     renderMonthly();
+  if (name === 'withdrawals') renderWithdrawals();
+  if (name === 'settlement')  renderSettlement();
+}
+
+function updateDeviceSuggestions() {
+  var dl = document.getElementById('deviceSuggestions');
+  if (!dl) return;
+  var seen = {};
+  var opts = [];
+  objToArr(records).forEach(function(r) {
+    var d = (r.device || '').trim();
+    if (d && !seen[d] && r.service !== 'ملخص يومي') {
+      seen[d] = true;
+      opts.push('<option value="' + escapeHtml(d) + '"></option>');
+    }
+  });
+  dl.innerHTML = opts.slice(0, 80).join('');
+}
 
 function getLocalToday() {
   var d = new Date();
@@ -680,14 +798,15 @@ function initFirebase() {
   var recRef = db.ref('records');
   recRef.on('value', function(snap){
     records = snap.val() || {};
-    renderRecords(); renderMonthly(); renderSettlement();
+    updateDeviceSuggestions();
+    markDirtyAndRender(['records', 'monthly', 'settlement', 'withdrawals']);
   });
   dbListeners.push(recRef);
 
   var wRef = db.ref('withdrawals');
   wRef.on('value', function(snap){
     withdrawals = snap.val() || {};
-    renderWithdrawals(); renderMonthly(); renderSettlement();
+    markDirtyAndRender(['withdrawals', 'monthly', 'settlement']);
   });
   dbListeners.push(wRef);
 
@@ -715,12 +834,11 @@ function initFirebase() {
       all.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
       lastSettleTs = all[0].ts || 0;
     } else { lastSettleTs = 0; }
-    renderSettlement();
-    renderWithdrawals();
+    markDirtyAndRender(['settlement', 'withdrawals']);
   });
   dbListeners.push(settRef);
 
-  var chatRef = db.ref('chat');
+  var chatRef = db.ref('chat').limitToLast(50);
   chatRef.on('value', function(snap){
     renderChat(snap.val() || {});
   });
@@ -836,22 +954,24 @@ function n(v){ return parseFloat(v)||0; }
 // TABS
 // ============================================================
 function switchTab(name, btn) {
+  activeTab = name;
   document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
-  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.tabs .tab-btn').forEach(function(b){ b.classList.remove('active'); });
   document.getElementById('tab-'+name).classList.add('active');
-  btn.classList.add('active');
-  if (name==='records')     renderRecords();
-  if (name==='monthly')     renderMonthly();
-  if (name==='withdrawals') renderWithdrawals();
+  if (btn) btn.classList.add('active');
+  if (name==='records' || name==='monthly' || name==='withdrawals' || name==='settlement') {
+    renderTabContent(name);
+  }
   if (name==='settlement'){
-    renderSettlement();
-    // تعيين أول وآخر يوم في الشهر الحالي كقيم افتراضية
     if (!document.getElementById('exportFrom').value){
       document.getElementById('exportFrom').value = getFirstDayOfMonth();
       document.getElementById('exportTo').value   = getLocalToday();
     }
   }
-  if (name==='chat')        scrollChatToBottom();
+  if (name==='chat') {
+    markChatRead();
+    scrollChatToBottom();
+  }
 }
 
 // ============================================================
@@ -881,9 +1001,38 @@ function sendChat() {
   input.value = '';
 }
 
+function updateChatBadge(arr) {
+  var badge = document.getElementById('badge-chat');
+  if (!badge) return;
+  var seen = 0;
+  try { seen = parseInt(localStorage.getItem('lastSeenChatTs_' + currentUser) || '0', 10) || 0; } catch(e) {}
+  if (activeTab === 'chat' && arr.length) {
+    markChatRead(arr);
+    badge.style.display = 'none';
+    return;
+  }
+  var unread = arr.filter(function(m){ return m.by !== currentUser && (m.ts || 0) > seen; }).length;
+  if (unread > 0) {
+    badge.textContent = unread > 9 ? '9+' : unread;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function markChatRead(arr) {
+  var list = arr || lastChatArr;
+  var latest = list.length ? (list[list.length - 1].ts || Date.now()) : Date.now();
+  try { localStorage.setItem('lastSeenChatTs_' + currentUser, String(latest)); } catch(e) {}
+  var badge = document.getElementById('badge-chat');
+  if (badge) badge.style.display = 'none';
+}
+
 function renderChat(chatData) {
   var arr = objToArr(chatData);
   arr.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  lastChatArr = arr;
+  updateChatBadge(arr);
   var el = document.getElementById('chatMessages');
   if (!arr.length) {
     el.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px;">لا توجد رسائل بعد</div>';
@@ -930,7 +1079,7 @@ function startSession() {
   var costAmt   = parseFloat(document.getElementById('deviceCostAmount').value)||0;
   var custName  = document.getElementById('customerName').value.trim();
   var custPhone = document.getElementById('customerPhone').value.trim();
-  if (!device){ alert('⚠️ أدخل اسم الجهاز'); return; }
+  if (!device){ showToast('⚠️ أدخل اسم الجهاز', 'warn'); return; }
   var id = Date.now().toString();
   db.ref('sessions/'+id).set({id:id,date:getLocalToday(),device:device,service:service,by:by,
     startedAt:Date.now(),price:price,discount:discount,costType:costType,costAmt:costAmt,
@@ -940,12 +1089,22 @@ function startSession() {
     .forEach(function(i){ document.getElementById(i).value=''; });
   document.getElementById('deviceCostType').value='';
   document.getElementById('deviceCostAmountRow').style.display='none';
+  showToast('▶ تم بدء المؤقت', 'ok');
 }
 
 function renderSessions() {
   var arr=objToArr(sessions);
   var el=document.getElementById('activeSessions');
   var cnt=document.getElementById('sessionsCount');
+  var badge=document.getElementById('badge-sessions');
+  if (badge) {
+    if (arr.length > 0) {
+      badge.textContent = arr.length > 9 ? '9+' : arr.length;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
   cnt.textContent=arr.length?arr.length+' جهاز':'';
   if (!arr.length){
     el.innerHTML='<div class="sessions-empty"><div class="icon">🕐</div>ما في أجهزة شغّالة</div>';
@@ -1006,17 +1165,20 @@ function renderSessions() {
 
 function cancelSession(id){
   var sess = sessions[id];
-  if(!canDelete() && (!sess || sess.by !== currentUser)){ alert('⚠️ صلاحية الإلغاء لصاحب السجل أو زياد فقط'); return; }
+  if(!canDelete() && (!sess || sess.by !== currentUser)){ showToast('⚠️ صلاحية الإلغاء لصاحب السجل أو زياد فقط', 'err'); return; }
   if(!confirm('إلغاء هذا الجهاز؟')) return;
   db.ref('sessions/'+safeId(id)).remove();
+  showToast('🗑 تم إلغاء الجلسة', 'warn');
 }
 
 // ============================================================
-// MODAL
+// MODAL (إنهاء جلسة أو تعديل سجل)
 // ============================================================
 function openModal(id){
   var sess=sessions[id]; if(!sess) return;
   document.getElementById('modalSessionId').value=id;
+  document.getElementById('modalRecordId').value='';
+  document.getElementById('editExtraFields').style.display='none';
   document.getElementById('modalDeviceName').textContent='✅ '+sess.device;
   document.getElementById('modalPrice').value=sess.price||'';
   document.getElementById('modalDiscount').value=sess.discount||'';
@@ -1027,6 +1189,29 @@ function openModal(id){
   calcPreview();
   document.getElementById('priceModal').classList.add('open');
 }
+
+function openEditRecord(id){
+  if(!canDelete()){ showToast('⚠️ صلاحية التعديل لزياد فقط', 'err'); return; }
+  var rec=records[id]; if(!rec) return;
+  document.getElementById('modalSessionId').value='';
+  document.getElementById('modalRecordId').value=id;
+  document.getElementById('editExtraFields').style.display='block';
+  document.getElementById('modalDeviceName').textContent='✏️ تعديل: '+rec.device;
+  document.getElementById('editDeviceName').value=rec.device||'';
+  document.getElementById('editCustomerName').value=rec.customerName||'';
+  document.getElementById('editCustomerPhone').value=rec.customerPhone||'';
+  document.getElementById('editServiceType').value=rec.service||'أخرى';
+  document.getElementById('editRecordDate').value=rec.date||getLocalToday();
+  document.getElementById('modalPrice').value=rec.originalPrice||rec.netPrice||'';
+  document.getElementById('modalDiscount').value=rec.discount||'';
+  document.getElementById('modalCostType').value=rec.costType||'';
+  document.getElementById('modalCostAmount').value=rec.costAmount||'';
+  document.getElementById('costAmountRow').style.display=rec.costType?'block':'none';
+  document.getElementById('modalNotes').value=rec.notes||'';
+  calcPreview();
+  document.getElementById('priceModal').classList.add('open');
+}
+
 function closeModal(){ document.getElementById('priceModal').classList.remove('open'); }
 
 function calcPreview(){
@@ -1039,29 +1224,49 @@ function calcPreview(){
   if(orig>0){
     var net=orig-disc-costAmt;
     document.getElementById('modalPreview').style.display='block';
-    document.getElementById('mp-orig').textContent=orig;
+    document.getElementById('mp-orig').textContent=fmt(orig);
     document.getElementById('mp-disc-row').style.display=disc>0?'inline':'none';
-    document.getElementById('mp-disc-val').textContent=disc;
+    document.getElementById('mp-disc-val').textContent=fmt(disc);
     document.getElementById('mp-cost-row').style.display=(costType&&costAmt>0)?'inline':'none';
-    document.getElementById('mp-cost-val').textContent=costAmt;
-    document.getElementById('mp-shop').textContent=round2(net*0.5);
-    document.getElementById('mp-ziad').textContent=round2(net*0.3);
-    document.getElementById('mp-saad').textContent=round2(net*0.2);
-    document.getElementById('mp-net').textContent=round2(net);
+    document.getElementById('mp-cost-val').textContent=fmt(costAmt);
+    document.getElementById('mp-shop').textContent=fmt(net*0.5);
+    document.getElementById('mp-ziad').textContent=fmt(net*0.3);
+    document.getElementById('mp-saad').textContent=fmt(net*0.2);
+    document.getElementById('mp-net').textContent=fmt(net);
   } else { document.getElementById('modalPreview').style.display='none'; }
 }
 
 function finishSession(){
   var id=document.getElementById('modalSessionId').value;
+  var recId=document.getElementById('modalRecordId').value;
   var orig=n(document.getElementById('modalPrice').value);
   var disc=n(document.getElementById('modalDiscount').value);
   var costType=document.getElementById('modalCostType').value;
   var costAmt=n(document.getElementById('modalCostAmount').value);
   var note=document.getElementById('modalNotes').value.trim();
-  if(!orig){ alert('⚠️ أدخل السعر'); return; }
+  if(!orig){ showToast('⚠️ أدخل السعر', 'warn'); return; }
+  var net=round2(orig-disc-costAmt);
+
+  if (recId) {
+    var oldRec = records[recId]; if (!oldRec) return;
+    var devName = document.getElementById('editDeviceName').value.trim() || oldRec.device;
+    db.ref('records/' + safeId(recId)).update({
+      device: devName,
+      customerName: document.getElementById('editCustomerName').value.trim(),
+      customerPhone: document.getElementById('editCustomerPhone').value.trim(),
+      service: document.getElementById('editServiceType').value,
+      date: document.getElementById('editRecordDate').value || oldRec.date,
+      originalPrice: orig, discount: disc, costType: costType || '', costAmount: costAmt,
+      netPrice: net, shopShare: round2(net*0.5), ziadShare: round2(net*0.3), saadShare: round2(net*0.2),
+      notes: note
+    });
+    closeModal();
+    showToast('✅ تم تعديل السجل', 'ok');
+    return;
+  }
+
   var sess=sessions[id]; if(!sess) return;
   var ts=Date.now();
-  var net=round2(orig-disc-costAmt);
   db.ref('records/'+ts).set({
     id:ts, date:sess.date, ts:ts,
     datetime:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),
@@ -1073,7 +1278,7 @@ function finishSession(){
   });
   db.ref('sessions/'+id).remove();
   closeModal();
-  alert('✅ تم الحفظ!');
+  showToast('✅ تم الحفظ بنجاح', 'ok');
 }
 
 // ============================================================
@@ -1094,8 +1299,8 @@ function renderRecords(){
   arr.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
   var total=arr.reduce(function(s,r){ return s+n(r.netPrice); },0);
   document.getElementById('st-count').textContent=arr.length;
-  document.getElementById('st-total').textContent=round2(total);
-  document.getElementById('st-avg').textContent=arr.length?round2(total/arr.length):0;
+  document.getElementById('st-total').textContent=fmt(total);
+  document.getElementById('st-avg').textContent=arr.length?fmt(total/arr.length):0;
   var c=document.getElementById('recordsList');
   if(!arr.length){ c.innerHTML='<div class="empty-state"><div class="icon">📭</div>لا توجد سجلات</div>'; return; }
   c.innerHTML=arr.map(function(r){
@@ -1109,25 +1314,26 @@ function renderRecords(){
       '<span class="tag tag-time">⏱ '+n(r.time)+' دق</span>' +
       '<span class="tag tag-time">🕐 '+escapeHtml(r.datetime)+'</span>' +
       '<span class="tag" style="background:rgba(255,255,255,0.07);color:var(--muted);">'+escapeHtml(r.service)+'</span>' +
-      (disc>0?'<span class="tag tag-disc">خصم '+disc+'</span>':'')+
-      (r.costType?'<span class="tag tag-cost">⚙ '+escapeHtml(r.costType)+' '+cost+'</span>':'')+
+      (disc>0?'<span class="tag tag-disc">خصم '+fmt(disc)+'</span>':'')+
+      (r.costType?'<span class="tag tag-cost">⚙ '+escapeHtml(r.costType)+' '+fmt(cost)+'</span>':'')+
       '</div></div>' +
-      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">' +
-      '<div class="rec-price">'+round2(net)+' SDG</div>' +
-      (canDelete()?'<button class="delete-btn" onclick="deleteRecord(\''+rid+'\')">🗑</button>':'')+'</div></div>' +
+      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">' +
+      '<div class="rec-price">'+fmt(net)+' SDG</div>' +
+      (canDelete()?'<div style="display:flex;gap:4px;"><button class="delete-btn" style="background:rgba(59,130,246,0.16);color:var(--ziad);" onclick="openEditRecord(\''+rid+'\')">✏️</button><button class="delete-btn" onclick="deleteRecord(\''+rid+'\')">🗑</button></div>':'')+'</div></div>' +
       (r.notes?'<div style="font-size:11px;color:var(--muted);margin-top:3px;">📝 '+escapeHtml(r.notes)+'</div>':'')+
       '<div class="share-row">' +
-      '<div class="share-box shop"><div class="sh-val">'+round2(r.shopShare)+'</div><div class="sh-lbl">محل 50%</div></div>' +
-      '<div class="share-box ziad"><div class="sh-val">'+round2(r.ziadShare)+'</div><div class="sh-lbl">زياد 30%</div></div>' +
-      '<div class="share-box saad"><div class="sh-val">'+round2(r.saadShare)+'</div><div class="sh-lbl">سعد 20%</div></div>' +
+      '<div class="share-box shop"><div class="sh-val">'+fmt(r.shopShare)+'</div><div class="sh-lbl">محل 50%</div></div>' +
+      '<div class="share-box ziad"><div class="sh-val">'+fmt(r.ziadShare)+'</div><div class="sh-lbl">زياد 30%</div></div>' +
+      '<div class="share-box saad"><div class="sh-val">'+fmt(r.saadShare)+'</div><div class="sh-lbl">سعد 20%</div></div>' +
       '</div></div>';
   }).join('');
 }
 
 function deleteRecord(id){
-  if(!canDelete()){ alert('⚠️ صلاحية الحذف لزياد فقط'); return; }
+  if(!canDelete()){ showToast('⚠️ صلاحية الحذف لزياد فقط', 'err'); return; }
   if(!confirm('حذف هذا السجل؟')) return;
   db.ref('records/'+safeId(id)).remove();
+  showToast('🗑 تم حذف السجل', 'warn');
 }
 
 // ============================================================
@@ -1139,7 +1345,7 @@ function renderMonthly(){
   var mw=objToArr(withdrawals).filter(function(w){ return w.date&&w.date.startsWith(m); });
   var si=sumField(mr,'shopShare'), zi=sumField(mr,'ziadShare'), ai=sumField(mr,'saadShare');
   var so=sumWithdrawalsBy(mw,'محل'), zo=sumWithdrawalsBy(mw,'زياد'), ao=sumWithdrawalsBy(mw,'سعد');
-  var f=function(v){ return round2(v)+' SDG'; };
+  var f=function(v){ return fmt(v)+' SDG'; };
   document.getElementById('m-shop-income').textContent=f(si);
   document.getElementById('m-shop-out').textContent=f(so);
   document.getElementById('m-shop-net').textContent=f(si-so);
@@ -1161,17 +1367,47 @@ function renderMonthly(){
 // ============================================================
 // WITHDRAWALS
 // ============================================================
+function setWithdrawalEntryMode(mode) {
+  wEntryMode = mode;
+  document.getElementById('wEntryBtn-normal').classList.toggle('active', mode === 'normal');
+  document.getElementById('wEntryBtn-transfer').classList.toggle('active', mode === 'transfer');
+  document.getElementById('wNormalFields').style.display = (mode === 'normal') ? 'block' : 'none';
+  document.getElementById('wTransferFields').style.display = (mode === 'transfer') ? 'block' : 'none';
+}
+
 function saveWithdrawal(){
+  var date = document.getElementById('wDate').value;
+  var note = document.getElementById('wNote').value.trim();
+  if (!date){ showToast('⚠️ اختر التاريخ', 'warn'); return; }
+  var ts = Date.now();
+
+  if (wEntryMode === 'transfer') {
+    var fromA = document.getElementById('wTransFrom').value;
+    var toB   = document.getElementById('wTransTo').value;
+    var amt   = n(document.getElementById('wTransAmount').value);
+    if (!amt || amt <= 0){ showToast('⚠️ أدخل مبلغ التحويل', 'warn'); return; }
+    if (fromA === toB){ showToast('⚠️ اختر حسابين مختلفين', 'warn'); return; }
+    var tNote = 'تحويل من ' + fromA + ' إلى ' + toB + (note ? ' — ' + note : '');
+    var updates = {};
+    updates['withdrawals/' + ts]       = {id:ts, from:fromA, amount:round2(amt),  date:date, note:tNote, ts:ts};
+    updates['withdrawals/' + (ts + 1)] = {id:ts+1, from:toB, amount:round2(-amt), date:date, note:tNote, ts:ts+1};
+    db.ref('/').update(updates);
+    document.getElementById('wTransAmount').value = '';
+    document.getElementById('wNote').value = '';
+    showToast('🔄 تم تسجيل التحويل بنجاح', 'ok');
+    return;
+  }
+
   var from=document.getElementById('wFrom').value;
   var amount=n(document.getElementById('wAmount').value);
-  var date=document.getElementById('wDate').value;
-  var note=document.getElementById('wNote').value.trim();
-  if(!amount||!date){ alert('⚠️ أدخل المبلغ والتاريخ'); return; }
-  var ts=Date.now();
-  db.ref('withdrawals/'+ts).set({id:ts,from:from,amount:amount,date:date,note:note,ts:ts});
+  var isPre=document.getElementById('wPreCount') && document.getElementById('wPreCount').checked;
+  if(!amount){ showToast('⚠️ أدخل المبلغ', 'warn'); return; }
+  var finalNote = (isPre ? '[قبل الجرد] ' : '') + note;
+  db.ref('withdrawals/'+ts).set({id:ts,from:from,amount:round2(amount),date:date,note:finalNote.trim(),ts:ts});
   document.getElementById('wAmount').value='';
   document.getElementById('wNote').value='';
-  alert('✅ تم الحفظ!');
+  if (document.getElementById('wPreCount')) document.getElementById('wPreCount').checked = false;
+  showToast('✅ تم حفظ المسحوب', 'ok');
 }
 
 var wFilterMode = 'current';
@@ -1222,6 +1458,13 @@ function renderWithdrawals(){
     return true;
   });
 
+  var wsDrawer = document.getElementById('ws-drawer');
+  if (wsDrawer) {
+    var bal = getBalances();
+    wsDrawer.textContent = fmt(bal.drawer) + ' SDG';
+    wsDrawer.style.color = bal.drawer < 0 ? 'var(--red)' : 'var(--green)';
+  }
+
   ['محل','زياد','سعد'].forEach(function(who){
     var key=who==='محل'?'shop':who==='زياد'?'ziad':'saad';
     var items=base.filter(function(w){ return w.from===who; });
@@ -1229,8 +1472,8 @@ function renderWithdrawals(){
     var total=round2(items.reduce(function(s,w){ return s+n(w.amount); },0));
     var boxValEl = document.getElementById('ws-'+key);
     var headTotEl = document.getElementById('wTotal-'+key);
-    if (boxValEl) boxValEl.textContent = total;
-    if (headTotEl) headTotEl.textContent = total + ' SDG (' + items.length + ')';
+    if (boxValEl) boxValEl.textContent = fmt(total);
+    if (headTotEl) headTotEl.textContent = fmt(total) + ' SDG (' + items.length + ')';
 
     var el=document.getElementById('wItems-'+key);
     if(!items.length){ el.innerHTML='<div style="color:var(--muted);font-size:12px;padding:6px 0;text-align:center;">لا توجد مسحوبات في هذه الفترة</div>'; return; }
@@ -1239,7 +1482,7 @@ function renderWithdrawals(){
         var amt = round2(w.amount);
         var isCredit = amt < 0;
         var isSettled = lastSettleTs > 0 && (w.ts || 0) <= lastSettleTs;
-        var amtText = isCredit ? ('+' + round2(Math.abs(amt)) + ' SDG') : (amt + ' SDG');
+        var amtText = isCredit ? ('+' + fmt(Math.abs(amt)) + ' SDG') : (fmt(amt) + ' SDG');
         var amtStyle = isCredit ? 'color:var(--green);' : '';
         return '<div class="withdrawal-item"><div class="w-amount" style="'+amtStyle+'">'+amtText+'</div>' +
           '<div class="w-info"><div style="font-size:12px;font-weight:600;">'+escapeHtml(w.date)+
@@ -1253,9 +1496,10 @@ function renderWithdrawals(){
 }
 
 function deleteWithdrawal(id){
-  if(!canDelete()){ alert('⚠️ صلاحية الحذف لزياد فقط'); return; }
+  if(!canDelete()){ showToast('⚠️ صلاحية الحذف لزياد فقط', 'err'); return; }
   if(!confirm('حذف هذا المسحوب؟')) return;
   db.ref('withdrawals/'+safeId(id)).remove();
+  showToast('🗑 تم حذف المسحوب', 'warn');
 }
 
 // ============================================================
@@ -1266,15 +1510,22 @@ function getBalances(){
   var warr=objToArr(withdrawals).filter(function(w){ return (w.ts||0)>lastSettleTs; });
   var si=sumField(arr,'shopShare'), zi=sumField(arr,'ziadShare'), ai=sumField(arr,'saadShare');
   var so=sumWithdrawalsBy(warr,'محل'), zo=sumWithdrawalsBy(warr,'زياد'), ao=sumWithdrawalsBy(warr,'سعد');
-  return {shop:round2(si-so),ziad:round2(zi-zo),saad:round2(ai-ao),shopIncome:si,ziadIncome:zi,saadIncome:ai,
+  var shop=round2(si-so), ziad=round2(zi-zo), saad=round2(ai-ao);
+  return {shop:shop,ziad:ziad,saad:saad,drawer:round2(shop+ziad+saad),
+    shopIncome:si,ziadIncome:zi,saadIncome:ai,
     shopOut:so,ziadOut:zo,saadOut:ao,count:arr.length};
 }
 
 function renderSettlement(){
   var b=getBalances();
-  document.getElementById('sp-shop').textContent=b.shop;
-  document.getElementById('sp-ziad').textContent=b.ziad;
-  document.getElementById('sp-saad').textContent=b.saad;
+  document.getElementById('sp-shop').textContent=fmt(b.shop);
+  document.getElementById('sp-ziad').textContent=fmt(b.ziad);
+  document.getElementById('sp-saad').textContent=fmt(b.saad);
+  var spDrawer = document.getElementById('sp-drawer');
+  if (spDrawer) {
+    spDrawer.textContent = fmt(b.drawer) + ' SDG';
+    spDrawer.style.color = b.drawer < 0 ? 'var(--red)' : 'var(--green)';
+  }
   var arr=objToArr(settlements); arr.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
   var el=document.getElementById('settlementsList');
   if(!arr.length){ el.innerHTML='<div class="empty-state"><div class="icon">📭</div>لا توجد تسويات</div>'; return; }
@@ -1289,31 +1540,90 @@ function renderSettlement(){
       '</div></div>' +
       (s.note?'<div style="font-size:11px;color:var(--muted);margin-bottom:7px;">📝 '+escapeHtml(s.note)+'</div>':'')+
       '<div class="share-row" style="margin-top:0;padding-top:0;border-top:none;">' +
-      '<div class="share-box shop"><div class="sh-val">'+n(s.shop)+'</div><div class="sh-lbl">🏪 محل</div></div>' +
-      '<div class="share-box ziad"><div class="sh-val">'+n(s.ziad)+'</div><div class="sh-lbl">👤 زياد</div></div>' +
-      '<div class="share-box saad"><div class="sh-val">'+n(s.saad)+'</div><div class="sh-lbl">👤 سعد</div></div>' +
+      '<div class="share-box shop"><div class="sh-val">'+fmt(s.shop)+'</div><div class="sh-lbl">🏪 محل</div></div>' +
+      '<div class="share-box ziad"><div class="sh-val">'+fmt(s.ziad)+'</div><div class="sh-lbl">👤 زياد</div></div>' +
+      '<div class="share-box saad"><div class="sh-val">'+fmt(s.saad)+'</div><div class="sh-lbl">👤 سعد</div></div>' +
       '</div></div>';
   }).join('');
 }
 
 function deleteSettlement(id){
-  if(!canDelete()){ alert('⚠️ صلاحية الحذف لزياد فقط'); return; }
+  if(!canDelete()){ showToast('⚠️ صلاحية الحذف لزياد فقط', 'err'); return; }
   if(!confirm('حذف هذه التسوية؟\n\nالأرصدة حترجع للحساب الحالي.')) return;
   db.ref('settlements/'+safeId(id)).remove();
+  showToast('🗑 تم حذف التسوية', 'warn');
 }
 
 function doSettlement(){
   var b=getBalances();
-  if(b.count===0){ alert('⚠️ ما في سجلات للتسوية'); return; }
-  if(!confirm('تأكيد قفل الحسابات؟\n\n🏪 المحل: '+b.shop+' SDG\n👤 زياد: '+b.ziad+' SDG\n👤 سعد: '+b.saad+' SDG\n\n('+b.count+' جهاز)')) return;
+  if(b.count===0 && b.shop===0 && b.ziad===0 && b.saad===0){ showToast('⚠️ ما في سجلات أو أرصدة للتسوية', 'warn'); return; }
+  var mode = (document.getElementById('settleMode') || {}).value || 'carry';
+  var modeLabel = mode === 'carry' ? 'مع ترحيل الأرصدة المتبقية للدورة الجديدة' : 'مع تصفير الحسابات كاش';
+  if(!confirm('تأكيد قفل الحسابات ('+modeLabel+')؟\n\n🏪 المحل: '+fmt(b.shop)+' SDG\n👤 زياد: '+fmt(b.ziad)+' SDG\n👤 سعد: '+fmt(b.saad)+' SDG\n💵 الدرج: '+fmt(b.drawer)+' SDG\n\n('+b.count+' جهاز)')) return;
   var note=document.getElementById('settleNote').value.trim();
   var ts=Date.now();
-  db.ref('settlements/'+ts).set({id:ts,ts:ts,date:getLocalToday(),note:note,count:b.count,
+  var today=getLocalToday();
+  var updates = {};
+  updates['settlements/'+ts] = {id:ts,ts:ts,date:today,note:note,count:b.count,
     shop:b.shop,ziad:b.ziad,saad:b.saad,
     shopIncome:b.shopIncome,ziadIncome:b.ziadIncome,saadIncome:b.saadIncome,
-    shopOut:b.shopOut,ziadOut:b.ziadOut,saadOut:b.saadOut});
+    shopOut:b.shopOut,ziadOut:b.ziadOut,saadOut:b.saadOut};
+
+  if (mode === 'carry') {
+    var carryNote = 'رصيد افتتاحي مرحّل من تسوية ' + today;
+    var seq = 10;
+    [['محل', b.shop], ['زياد', b.ziad], ['سعد', b.saad]].forEach(function(pair) {
+      if (pair[1] !== 0) {
+        var cts = ts + seq;
+        seq += 10;
+        updates['withdrawals/' + cts] = {
+          id: cts, from: pair[0], amount: round2(-pair[1]),
+          date: today, note: carryNote, ts: cts
+        };
+      }
+    });
+  }
+
+  db.ref('/').update(updates);
   document.getElementById('settleNote').value='';
-  alert('✅ تم القفل!\n\n🏪 المحل: '+b.shop+' SDG\n👤 زياد: '+b.ziad+' SDG\n👤 سعد: '+b.saad+' SDG');
+  showToast('✅ تم القفل بنجاح!', 'ok');
+}
+
+function shareWhatsAppSummary(scope) {
+  var text = '';
+  if (scope === 'monthly') {
+    var m = document.getElementById('monthSelector').value || getLocalMonth();
+    var mr = objToArr(records).filter(function(r){ return r.date && r.date.startsWith(m); });
+    var mw = objToArr(withdrawals).filter(function(w){ return w.date && w.date.startsWith(m); });
+    var si = sumField(mr,'shopShare'), zi = sumField(mr,'ziadShare'), ai = sumField(mr,'saadShare');
+    var so = sumWithdrawalsBy(mw,'محل'), zo = sumWithdrawalsBy(mw,'زياد'), ao = sumWithdrawalsBy(mw,'سعد');
+    text = '📊 *ملخص حسابات شهر ' + m + '*\n' +
+      '📱 عدد السجلات: ' + mr.length + '\n' +
+      '💰 إجمالي الدخل: ' + fmt(sumField(mr,'netPrice')) + ' SDG\n\n' +
+      '🏪 *المحل:* صافي ' + fmt(si - so) + ' SDG (دخل ' + fmt(si) + ' / سحب ' + fmt(so) + ')\n' +
+      '👤 *زياد:* صافي ' + fmt(zi - zo) + ' SDG (دخل ' + fmt(zi) + ' / سحب ' + fmt(zo) + ')\n' +
+      '👤 *سعد:* صافي ' + fmt(ai - ao) + ' SDG (دخل ' + fmt(ai) + ' / سحب ' + fmt(ao) + ')';
+  } else {
+    var b = getBalances();
+    text = '🔒 *الأرصدة الحالية (' + getLocalToday() + ')*\n' +
+      '📱 أجهزة الدورة: ' + b.count + '\n' +
+      '🏪 *المحل:* ' + fmt(b.shop) + ' SDG\n' +
+      '👤 *زياد:* ' + fmt(b.ziad) + ' SDG\n' +
+      '👤 *سعد:* ' + fmt(b.saad) + ' SDG\n' +
+      '💵 *الكاش المفترض بالدرج:* ' + fmt(b.drawer) + ' SDG';
+  }
+
+  if (navigator.share) {
+    navigator.share({ title: 'ملخص إدارة السوفتوير', text: text }).catch(function(){});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){
+      showToast('📋 تم نسخ الملخص للواتساب', 'ok');
+    }).catch(function(){
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    });
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
 }
 
 function openShopReportModal(){
@@ -1325,8 +1635,8 @@ function openShopReportModal(){
 function exportShopReport(){
   var from = document.getElementById('shopReportFrom').value;
   var to   = document.getElementById('shopReportTo').value;
-  if (!from || !to){ alert('⚠️ اختر التاريخ من وإلى'); return; }
-  if (from > to){ alert('⚠️ تاريخ البداية لازم يكون قبل النهاية'); return; }
+  if (!from || !to){ showToast('⚠️ اختر التاريخ من وإلى', 'warn'); return; }
+  if (from > to){ showToast('⚠️ تاريخ البداية لازم يكون قبل النهاية', 'warn'); return; }
   document.getElementById('shopReportModal').classList.remove('open');
 
   var recs = objToArr(records).filter(function(r){ return r.date >= from && r.date <= to; });
@@ -1467,8 +1777,8 @@ function exportByDate(){
   var to     = document.getElementById('exportTo').value;
   var filter = document.getElementById('exportFilter').value;
 
-  if (!from || !to){ alert('⚠️ اختر التاريخ من وإلى'); return; }
-  if (from > to){ alert('⚠️ تاريخ البداية لازم يكون قبل النهاية'); return; }
+  if (!from || !to){ showToast('⚠️ اختر التاريخ من وإلى', 'warn'); return; }
+  if (from > to){ showToast('⚠️ تاريخ البداية لازم يكون قبل النهاية', 'warn'); return; }
 
   // فلترة السجلات
   var recs = objToArr(records).filter(function(r){
@@ -1482,7 +1792,7 @@ function exportByDate(){
   });
   wds.sort(function(a,b){ return a.date===b.date ? (a.ts||0)-(b.ts||0) : a.date>b.date?1:-1; });
 
-  if (!recs.length && !wds.length){ alert('⚠️ لا توجد بيانات في هذه الفترة'); return; }
+  if (!recs.length && !wds.length){ showToast('⚠️ لا توجد بيانات في هذه الفترة', 'warn'); return; }
 
   // حساب الإجماليات
   var totalNet  = round2(recs.reduce(function(s,r){ return s+n(r.netPrice); },0));
